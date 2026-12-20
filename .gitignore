@@ -1,0 +1,9 @@
+.venv/
+results/
+__pycache__/
+.ipynb_checkpoints/
+*.pdf
+*.tex
+*.docx
+*.zip
+*.bib
