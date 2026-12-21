@@ -6,6 +6,27 @@ Kim-Phuc Tran · **Under review**
 
 How much does a stationary point move when the quadrature rule changes? The notebook compares Gauss–Hermite orders and evaluates the continuous Gaussian gradient at the 61-node solution. The experiment uses a 201-point state grid with a fixed odd staircase partition and three positive reconstruction levels.
 
+## Why actions can carry information
+
+The first controller observes a state x and pays for a move u. The second sees only y = x + u + noise and tries to estimate the new state x + u. The first move therefore changes both the physical state and the evidence available to the second controller. The team trades off the cost of moving against the cost of a mistaken estimate.
+
+For example, consider states 1.8 and 2.2. Moving both to 2 costs effort but removes the need to distinguish those two states. If other groups move to well-separated levels, the second controller can often identify the intended level despite noise. A proportional rule simply rescales the distance between states. In some regimes a nonlinear staircase can outperform every linear policy. Widely spaced levels also require larger moves, so the advantage depends on the noise, state distribution and cost weights.
+
+### Where to look for this trade-off
+
+| Setting | What the action might communicate | What to measure |
+|---|---|---|
+| Networked control and IoT | A local actuator can steer a physical quantity towards levels a remote sensor can distinguish. Ordinary quantisation of a message is a separate, explicit channel. | Compare effort and downstream error under the same communication budget. |
+| Robots, drones and autonomous vehicles | A visible manoeuvre can convey an intended turn to a teammate with limited radio contact. | In simulation, compare legibility, delay and energy under identical safety constraints. |
+| Multi-agent reinforcement learning | A learned first policy may produce clusters that a second agent can decode from a noisy observation. | Compare with an optimised linear pair. Perturb the observation and check whether the coordination benefit disappears. |
+| Economics and mechanism design | A costly capacity commitment may reveal private information to a supplier deciding how much to produce. | Specify incentives and beliefs separately. Unlike a control team, the parties may have conflicting objectives. |
+
+### What this study contributes
+
+A staircase seen in a numerical solution may depend on how the noise integral was approximated. The notebook lets you vary the quadrature order while holding the partition fixed. Compare the residual for the finite rule with the continuous gradient before interpreting a candidate as stationary. The certificate checks a local property within the specified finite family. It cannot certify a globally optimal signalling strategy or predict savings in any of the applications above.
+
+For the distinction between signalling through the plant and sending a separate message, see P. Grover and A. Sahai, [Implicit and explicit communication in decentralized control](https://arxiv.org/abs/1010.4854).
+
 ## Reproduce the finite certificate
 
 From the repository root with Python 3.12, run
