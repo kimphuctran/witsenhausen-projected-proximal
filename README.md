@@ -4,7 +4,13 @@ Kim-Phuc Tran · **Under review**
 
 [Open the diagnostics in Google Colab](https://colab.research.google.com/github/kimphuctran/witsenhausen-projected-proximal/blob/master/diagnostics.ipynb)
 
-How much does a stationary point move when the quadrature rule changes? The notebook compares Gauss–Hermite orders and evaluates the continuous Gaussian gradient at the 61-node solution. The experiment uses a 201-point state grid with a fixed odd staircase partition and three positive reconstruction levels.
+## Continuous Gaussian noise
+
+$\color{red}{\text{Certified strict local minimum on the fixed partition}}$
+
+The old 61-node box contains no stationary point of the continuous-noise objective. Its second gradient component stays below −0.00036. Solving the gradient equation and checking a new box gives a unique stationary point and strict local minimum there, with cost between **0.171455977308331 and 0.171455977308335**. This experiment fixes the 201-state partition and varies three positive reconstruction levels.
+
+See the [derivation and scope](CONTINUOUS.md), the [reproducible calculation](code/certify_continuous.py) and the [interval record](data/continuous_certificate.json). In the notebook, red passages mark the revision. The final section runs the interval calculation locally or in Colab.
 
 ## Why actions can carry information
 
@@ -27,7 +33,7 @@ A staircase seen in a numerical solution may depend on how the noise integral wa
 
 For the distinction between signalling through the plant and sending a separate message, see P. Grover and A. Sahai, [Implicit and explicit communication in decentralized control](https://arxiv.org/abs/1010.4854).
 
-## Reproduce the finite certificate
+## Reproduce the continuous certificate
 
 From the repository root with Python 3.12, run
 
@@ -35,6 +41,15 @@ From the repository root with Python 3.12, run
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python code/certify_continuous.py
+python -m unittest discover -s tests -v
+```
+
+The first command after installation computes fresh enclosures in `results/continuous_certificate.json`. The tests independently differentiate a noise-coordinate calculation, check the stored record and exercise rejection conditions.
+
+## Reproduce the original finite calculation
+
+```bash
 python code/witsenhausen_complete_certified_solver.py
 python verify.py
 ```
@@ -49,4 +64,4 @@ python code/witsenhausen_validated_quadrature.py data/staircase_controller.csv -
 
 This separate calculation uses interval quadrature and a Gaussian tail bound. It can take considerably longer than the finite certificate. Compare the printed total interval with the continuous cost enclosure in data/certificate.json.
 
-The Krawczyk inclusion concerns the fixed binary64 quadrature map on the reduced family. The continuous cost enclosure concerns one controller. Continuous stationarity and global optimality remain separate questions.
+The original `data/certificate.json` records the historical calculation. The independent 144-bit calculation checks the fixed rule again and separately handles the continuous gradient. Neither result establishes global optimality.

@@ -366,10 +366,16 @@ class StaircaseProblem:
             bounds=[(0.0, self.bound)] * DIM,
             options={"ftol": 1e-15, "gtol": 1e-12, "maxiter": 300, "maxls": 40},
         )
-        q = result.x
-        cost, grad = self.numerical_cost_grad(q)
-        if not (q[0] < q[1] < q[2]):
-            raise RuntimeError("refined point violates strict ordering")
+        # A small change in cost can mask a significant displacement in the
+        # weakest curvature direction. Polish the *continuous* gradient.
+        polished = root(lambda x: both(x)[1], result.x, method="hybr",
+                        options={"xtol": 1e-12})
+        q = np.asarray(polished.x, dtype=float)
+        cost, grad = both(q)
+        if not (0 < q[0] < q[1] < q[2] < self.bound):
+            raise RuntimeError("refined point violates strict interior constraints")
+        if not np.linalg.norm(grad, ord=np.inf) < 1e-12:
+            raise RuntimeError(f"continuous gradient refinement failed: {polished.message}")
         return q, cost, grad
 
     def gradient_zjets(self, box: np.ndarray, a: float, b: float) -> list[ZJet]:
@@ -873,8 +879,8 @@ def main() -> None:
             "support_masses": problem.masses.tolist(),
             "claim_boundary": (
                 "Krawczyk and Jacobian certificates apply only to the fixed binary64 "
-                "Gauss--Hermite surrogate; the continuous Gaussian objective is "
-                "certified here only in value at the reported controller"
+                "Gauss--Hermite surrogate in this file. For the independent Gaussian "
+                "gradient and Hessian enclosures run code/certify_continuous.py."
             ),
         }
     )
