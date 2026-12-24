@@ -1,5 +1,7 @@
 # Validated Projected Proximal Optimization for Witsenhausen’s Counterexample
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 Kim-Phuc Tran · **Under review**
 
 [Open the diagnostics in Google Colab](https://colab.research.google.com/github/kimphuctran/witsenhausen-projected-proximal/blob/master/diagnostics.ipynb)
